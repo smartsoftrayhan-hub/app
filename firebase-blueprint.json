@@ -1,0 +1,237 @@
+{
+  "entities": {
+    "ShopSettings": {
+      "title": "ShopSettings",
+      "description": "Shop header, receipt footer, and default BM58E Bluetooth thermal printer configuration.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "shopName": {
+          "type": "string",
+          "description": "Business or shop name printed at the top of the 58mm thermal receipt."
+        },
+        "shopPhone": {
+          "type": "string",
+          "description": "Shop contact phone number."
+        },
+        "shopAddress": {
+          "type": "string",
+          "description": "Shop street or market address."
+        },
+        "receiptFooter": {
+          "type": "string",
+          "description": "Closing message printed at the bottom of receipts."
+        },
+        "defaultPrinterName": {
+          "type": "string",
+          "description": "Last selected Bluetooth thermal printer display name (e.g. BM58E)."
+        },
+        "defaultPrinterAddress": {
+          "type": "string",
+          "description": "Last selected Bluetooth printer MAC address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "shopName",
+        "shopPhone",
+        "shopAddress",
+        "receiptFooter",
+        "defaultPrinterName",
+        "defaultPrinterAddress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InvoiceLineItem": {
+      "title": "InvoiceLineItem",
+      "description": "A single product line on a customer bill.",
+      "type": "object",
+      "properties": {
+        "productName": {
+          "type": "string",
+          "description": "Name of the billed product or service."
+        },
+        "quantity": {
+          "type": "number",
+          "description": "Quantity sold."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Price per unit in Taka."
+        },
+        "lineTotal": {
+          "type": "number",
+          "description": "quantity * unitPrice."
+        }
+      },
+      "required": [
+        "productName",
+        "quantity",
+        "unitPrice",
+        "lineTotal"
+      ]
+    },
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Customer bill with line items, costing charge, advance payment, due/change calculation, and print count.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "description": "Human-readable invoice reference code."
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Customer full name."
+        },
+        "customerPhone": {
+          "type": "string",
+          "description": "Customer phone number."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1..50) of InvoiceLineItem maps."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of all line items before costing charge."
+        },
+        "costingCharge": {
+          "type": "number",
+          "description": "Additional costing, packaging, or delivery charge."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Grand total (subtotal + costingCharge)."
+        },
+        "advanceAmount": {
+          "type": "number",
+          "description": "Advance Tk paid by customer."
+        },
+        "dueAmount": {
+          "type": "number",
+          "description": "Remaining balance due (max(0, totalAmount - advanceAmount))."
+        },
+        "changeAmount": {
+          "type": "number",
+          "description": "Change to return when advance exceeds total (max(0, advanceAmount - totalAmount))."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["PAID", "PARTIAL", "DUE"],
+          "description": "Settlement status of the invoice."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional invoice note printed on receipt."
+        },
+        "printedCount": {
+          "type": "integer",
+          "description": "Number of times sent to thermal printer."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "invoiceNumber",
+        "customerName",
+        "customerPhone",
+        "items",
+        "subtotal",
+        "costingCharge",
+        "totalAmount",
+        "advanceAmount",
+        "dueAmount",
+        "changeAmount",
+        "paymentStatus",
+        "notes",
+        "printedCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductItem": {
+      "title": "ProductItem",
+      "description": "Saved quick-pick product and unit price for fast billing.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Product name."
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Default price in Taka."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp submitted via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp submitted via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "unitPrice",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/shop_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/ShopSettings"
+      },
+      "description": "User-scoped shop header and default BM58E thermal printer settings."
+    },
+    "/users/{userId}/invoices/{invoiceId}": {
+      "schema": {
+        "$ref": "#/entities/Invoice"
+      },
+      "description": "User-scoped customer billing invoices."
+    },
+    "/users/{userId}/products/{productId}": {
+      "schema": {
+        "$ref": "#/entities/ProductItem"
+      },
+      "description": "User-scoped quick-pick product catalog."
+    }
+  }
+}

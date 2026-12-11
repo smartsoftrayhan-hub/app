@@ -1,0 +1,6 @@
+{
+  "name": "BillPrint",
+  "description": "Mobile billing and 58mm Bluetooth thermal receipt printing app for BM58E POS printers with customer, product, advance, and costing calculations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

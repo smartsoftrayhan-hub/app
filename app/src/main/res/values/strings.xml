@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">BillPrint</string>
+    <string name="nav_new_bill">New Bill</string>
+    <string name="nav_catalog">Products</string>
+    <string name="nav_printer">Printer</string>
+    <string name="sign_in_title">Smart Mobile POS &amp; BM58E Billing</string>
+    <string name="sign_in_subtitle">Create customer bills with advance &amp; costing calculations, company invoice header, and 58mm thermal printing.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="company_section_title">Company Info (Invoice Header)</string>
+    <string name="company_name_label">Company Name *</string>
+    <string name="company_phone_label">Company Phone</string>
+    <string name="company_address_label">Company Address</string>
+    <string name="customer_section_title">Customer Details</string>
+    <string name="customer_name_label">Customer Name *</string>
+    <string name="customer_phone_label">Phone Number</string>
+    <string name="products_section_title">Products &amp; Pricing</string>
+    <string name="product_name_label">Product Name</string>
+    <string name="product_price_label">Price (৳)</string>
+    <string name="product_qty_label">Qty</string>
+    <string name="add_product_button">Add Item</string>
+    <string name="charges_section_title">Costing &amp; Advance</string>
+    <string name="costing_charge_label">Costing Charge (৳)</string>
+    <string name="advance_tk_label">Advance Paid (৳)</string>
+    <string name="notes_label">Bill Note (optional)</string>
+    <string name="submit_bill">Submit</string>
+    <string name="clear_bill">Reset</string>
+    <string name="printer_bm58e_title">BM58E Bluetooth Thermal Printer</string>
+    <string name="shop_profile_title">Company &amp; Receipt Header</string>
+</resources>

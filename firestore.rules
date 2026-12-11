@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidShopSettings(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 80 &&
+             data.shopPhone is string && data.shopPhone.size() <= 30 &&
+             data.shopAddress is string && data.shopAddress.size() <= 160 &&
+             data.receiptFooter is string && data.receiptFooter.size() <= 160 &&
+             data.defaultPrinterName is string && data.defaultPrinterName.size() <= 80 &&
+             data.defaultPrinterAddress is string && data.defaultPrinterAddress.size() <= 40 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidInvoice(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.invoiceNumber is string && data.invoiceNumber.size() >= 1 && data.invoiceNumber.size() <= 40 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+             data.customerPhone is string && data.customerPhone.size() <= 30 &&
+             data.items is list && data.items.size() >= 1 && data.items.size() <= 50 && data.items[0] is map &&
+             data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 100000000 &&
+             data.costingCharge is number && data.costingCharge >= 0 && data.costingCharge <= 100000000 &&
+             data.totalAmount is number && data.totalAmount >= 0 && data.totalAmount <= 200000000 &&
+             data.advanceAmount is number && data.advanceAmount >= 0 && data.advanceAmount <= 200000000 &&
+             data.dueAmount is number && data.dueAmount >= 0 && data.dueAmount <= 200000000 &&
+             data.changeAmount is number && data.changeAmount >= 0 && data.changeAmount <= 200000000 &&
+             data.paymentStatus in ['PAID', 'PARTIAL', 'DUE'] &&
+             data.notes is string && data.notes.size() <= 250 &&
+             data.printedCount is int && data.printedCount >= 0 && data.printedCount <= 10000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidProductItem(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.unitPrice is number && data.unitPrice >= 0 && data.unitPrice <= 100000000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/shop_settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'shopName', 'shopPhone', 'shopAddress',
+                         'receiptFooter', 'defaultPrinterName', 'defaultPrinterAddress',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'shopName', 'shopPhone', 'shopAddress',
+                         'receiptFooter', 'defaultPrinterName', 'defaultPrinterAddress',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidShopSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidShopSettings(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'shopName', 'shopPhone', 'shopAddress',
+                         'receiptFooter', 'defaultPrinterName', 'defaultPrinterAddress',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/invoices/{invoiceId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(invoiceId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'invoiceNumber', 'customerName', 'customerPhone',
+                         'items', 'subtotal', 'costingCharge', 'totalAmount',
+                         'advanceAmount', 'dueAmount', 'changeAmount', 'paymentStatus',
+                         'notes', 'printedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'invoiceNumber', 'customerName', 'customerPhone',
+                         'items', 'subtotal', 'costingCharge', 'totalAmount',
+                         'advanceAmount', 'dueAmount', 'changeAmount', 'paymentStatus',
+                         'notes', 'printedCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidInvoice(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(invoiceId) &&
+                       isValidInvoice(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().invoiceNumber == existing().invoiceNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'printedCount', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'customerName', 'customerPhone', 'items',
+                           'subtotal', 'costingCharge', 'totalAmount',
+                           'advanceAmount', 'dueAmount', 'changeAmount',
+                           'paymentStatus', 'notes', 'printedCount', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(invoiceId);
+    }
+
+    match /users/{userId}/products/{productId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(productId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'unitPrice', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'unitPrice', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidProductItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(productId) &&
+                       isValidProductItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'unitPrice', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(productId);
+    }
+  }
+}
