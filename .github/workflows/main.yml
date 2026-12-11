@@ -21,13 +21,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Generate debug keystore
+     - name: Generate debug keystore
         run: |
-          mkdir -p app/app
-          keytool -genkeypair -v -keystore app/app/debug.keystore \
+          pwd
+          mkdir -p app
+          keytool -genkeypair -v -keystore app/debug.keystore \
             -storepass android -keypass android \
             -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
+          ls -la app/debug.keystore
 
       - name: Build Debug APK
         run: gradle assembleDebug
